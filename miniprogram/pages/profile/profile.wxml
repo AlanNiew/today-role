@@ -1,0 +1,127 @@
+<view class="page">
+  <view class="page-head reveal">
+    <view>
+      <view class="eyebrow">ROLE PROFILE</view>
+      <view class="display" style="margin-top: 6rpx;">我的角色资料卡</view>
+    </view>
+    <view class="tag tag--outline" wx:if="{{totalDays > 0}}">{{totalDays}} 天</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="empty">
+    <view class="empty-title">正在整理</view>
+    <view class="muted">把过往记录慢慢叠成一张资料卡…</view>
+  </view>
+
+  <view wx:elif="{{empty}}" class="card center reveal reveal-2">
+    <view class="empty-title">资料卡还在等第一笔记录</view>
+    <view class="muted" style="margin: 12rpx 0 28rpx;">
+      记录满 7 天后，这里会出现你最常出现的角色、状态分布和近 8 周节奏。
+    </view>
+    <button class="btn btn--primary" hover-class="btn-hover" bindtap="onGoRecord">去记录今天</button>
+  </view>
+
+  <block wx:else>
+    <view class="card reveal reveal-2">
+      <view class="row-between">
+        <view>
+          <view class="section-title">累计记录</view>
+          <view class="profile-big">
+            <text class="profile-big__value">{{totalDays}}</text>
+            <text class="profile-big__unit">天</text>
+          </view>
+        </view>
+        <view class="tag tag--sage">{{firstLabel}} — {{lastLabel}}</view>
+      </view>
+      <view wx:if="{{averageScore}}" class="profile-meta">
+        平均状态参考值 {{averageScore}} · 只用于排序，不是量表
+      </view>
+      <view wx:if="{{growing}}" class="muted small" style="margin-top: 12rpx;">
+        记录满 7 天后，这张资料卡会更稳定。
+      </view>
+    </view>
+
+    <view wx:if="{{topRoles.length}}" class="card reveal reveal-3">
+      <view class="section-head">
+        <view class="section-title">最常出现的角色</view>
+        <view class="section-note">按出现天数</view>
+      </view>
+      <view wx:for="{{topRoles}}" wx:key="label" class="role-row">
+        <view class="role-row__rank">{{item.rank}}</view>
+        <view class="role-row__body">
+          <view class="role-row__label">{{item.label}}</view>
+          <view class="role-row__meta">{{item.status}} × {{item.scene}} · {{item.count}} 天</view>
+        </view>
+        <view class="role-row__percent">{{item.percent}}%</view>
+      </view>
+    </view>
+
+    <view class="card reveal reveal-3">
+      <view class="section-head">
+        <view class="section-title">状态分布</view>
+        <view class="section-note">全部记录</view>
+      </view>
+      <view class="distribution">
+        <view wx:for="{{statusRows}}" wx:key="status" class="dist-row">
+          <view class="dist-head">
+            <view class="dist-name">
+              <view class="dist-dot" style="background: {{item.color}};"></view>
+              <text>{{item.status}}</text>
+            </view>
+            <view>{{item.count}} 天 · {{item.percent}}%</view>
+          </view>
+          <view class="dist-track">
+            <view
+              class="dist-fill"
+              style="width: {{item.percent}}%; background: {{item.color}};"
+            ></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card reveal reveal-3">
+      <view class="section-head">
+        <view class="section-title">场景分布</view>
+        <view class="section-note">按记录天数</view>
+      </view>
+      <view wx:for="{{sceneRows}}" wx:key="scene" class="scene-bar">
+        <view class="scene-bar__head">
+          <text>{{item.scene}}</text>
+          <text>{{item.count}} 天 · {{item.percent}}%</text>
+        </view>
+        <view class="scene-bar__track">
+          <view
+            class="scene-bar__fill"
+            style="width: {{item.percent}}%; background: {{item.color}};"
+          ></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card reveal reveal-4">
+      <view class="section-head">
+        <view class="section-title">近 8 周记录节奏</view>
+        <view class="section-note">每周记录天数</view>
+      </view>
+      <view class="week-bars">
+        <view wx:for="{{weeks}}" wx:key="weekStart" class="week-bar">
+          <view class="week-bar__track">
+            <view class="week-bar__fill" style="height: {{item.height}}%;"></view>
+          </view>
+          <view class="week-bar__value">{{item.days}}</view>
+          <view class="week-bar__label">{{item.label}}</view>
+        </view>
+      </view>
+      <view class="muted small" style="margin-top: 16rpx;">按自然周统计（周一为一周起点），含本周。</view>
+    </view>
+
+    <view class="profile-actions reveal reveal-4">
+      <button class="btn btn--ghost" hover-class="btn-hover" bindtap="onOpenHistory">查看历史记录</button>
+      <button class="btn btn--primary" hover-class="btn-hover" bindtap="onGoRecord">记录今天</button>
+    </view>
+  </block>
+
+  <view class="footer-note">
+    资料卡只基于本机记录统计；「状态参考值」仅用于排序与找模式，不是心理量表。
+  </view>
+</view>

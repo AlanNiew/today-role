@@ -137,4 +137,8 @@ Page({
   onOpenMonthly() {
     wx.navigateTo({ url: '/pages/monthly/monthly' });
   },
+
+  onOpenProfile() {
+    wx.navigateTo({ url: '/pages/profile/profile' });
+  },
 });

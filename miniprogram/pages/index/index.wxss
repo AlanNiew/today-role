@@ -179,3 +179,27 @@
   color: #4f5c52;
   padding-bottom: 2rpx;
 }
+
+/* 补记模式横幅：明确当前正在编辑的日期，并提供退出入口 */
+.edit-banner {
+  align-items: center;
+  background: #eef3ea;
+  border: 1rpx solid #cfdcc8;
+  border-radius: 18rpx;
+  color: #2f5d45;
+  display: flex;
+  font-size: 25rpx;
+  justify-content: space-between;
+  margin: 4rpx 0 14rpx;
+  padding: 16rpx 22rpx;
+}
+
+.edit-banner__date {
+  font-weight: 600;
+}
+
+.edit-banner__cancel {
+  color: #6b6f63;
+  padding: 4rpx 8rpx;
+  text-decoration: underline;
+}

@@ -118,6 +118,7 @@ const allowedTags = new Set([
   'scroll-view',
   'block',
   'navigator',
+  'picker',
 ]);
 const wxmlFiles = walk(miniRoot, ['.wxml']);
 for (const file of wxmlFiles) {

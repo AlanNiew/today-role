@@ -120,6 +120,10 @@
     <button class="btn btn--link" hover-class="btn-hover" bindtap="onGoRecord">补记 / 修改今天</button>
   </block>
 
+  <button class="btn btn--link" hover-class="btn-hover" bindtap="onOpenProfile">
+    查看我的角色资料卡 ›
+  </button>
+
   <view class="footer-note">
     每个模式都带数量或日期锚点；「反常识」只是与常见周节奏不同，不是性格结论。
   </view>

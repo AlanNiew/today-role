@@ -60,24 +60,46 @@ Page({
     /** 备注默认收起，把主按钮留在首屏 */
     noteExpanded: false,
     hasEntry: false,
+    /** 补记模式：非空表示正在编辑该日期（YYYY-MM-DD），保存时写到这天 */
+    editingDate: '',
+    editingLabel: '',
     saving: false,
     loading: true,
   },
 
   async onShow() {
+    const app = getApp<IAppOption>();
+    const pending = app.globalData.pendingEditDate;
+    if (pending) {
+      // 一次性参数：读取后立刻清空，避免返回首页时又进入补记
+      app.globalData.pendingEditDate = undefined;
+      await this.loadEntryFor(pending, true);
+      return;
+    }
+    await this.loadEntryFor(toDateKey(new Date()), false);
+  },
+
+  /**
+   * 载入某一天的状态/场景/备注。
+   * editing=true 时进入补记模式，页头仍显示今天，顶部横幅标明正在补记的日期。
+   */
+  async loadEntryFor(dateKey: string, editing: boolean) {
     const today = new Date();
     const todayKey = toDateKey(today);
     const todayDate = parseDateKey(todayKey);
+    const targetDate = parseDateKey(dateKey);
     this.setData({
       todayKey,
       todayMonthDay: `${todayDate.getMonth() + 1}月${todayDate.getDate()}日`,
       todayWeekday: weekdayLabel(todayDate),
       greeting: greetingOf(today.getHours()),
+      editingDate: editing ? dateKey : '',
+      editingLabel: editing ? `${targetDate.getMonth() + 1}月${targetDate.getDate()}日` : '',
       loading: true,
     });
     try {
       const repository = getApp<IAppOption>().globalData.repository;
-      const entry = await repository.getEntry(todayKey);
+      const entry = await repository.getEntry(dateKey);
       this.setData({
         selectedStatus: entry ? entry.status : '',
         selectedScene: entry ? entry.scene : '',
@@ -88,7 +110,7 @@ Page({
         loading: false,
       });
     } catch (error) {
-      console.error('读取今日记录失败', error);
+      console.error('读取记录失败', error);
       this.setData({ loading: false });
       wx.showToast({ title: '本地数据读取失败', icon: 'none' });
     }
@@ -146,6 +168,11 @@ Page({
     this.setData({ noteExpanded: false });
   },
 
+  /** 退出补记模式，回到今天的记录 */
+  async onCancelEdit() {
+    await this.loadEntryFor(toDateKey(new Date()), false);
+  },
+
   /** 已记录时直接查看今日碎片，不必再保存一次 */
   onOpenTodayResult() {
     wx.navigateTo({ url: `/pages/today-result/today-result?date=${this.data.todayKey}` });
@@ -155,7 +182,7 @@ Page({
     if (this.data.saving) {
       return;
     }
-    const { selectedStatus, selectedScene, note } = this.data;
+    const { selectedStatus, selectedScene, note, editingDate } = this.data;
     if (!selectedStatus) {
       wx.showToast({ title: '先选一个状态', icon: 'none' });
       return;
@@ -165,11 +192,14 @@ Page({
       return;
     }
 
+    const now = new Date();
+    const isEditing = Boolean(editingDate);
+    const saveDate = isEditing ? editingDate : toDateKey(now);
+
     // 跨天保护：页面可能在前一天打开、过零点后才点保存。
     // 这时按「此刻的日期」落库并刷新页头，避免把记录写到昨天。
-    const now = new Date();
-    const saveDate = toDateKey(now);
-    const crossedDay = saveDate !== this.data.todayKey;
+    // 补记模式按用户选定的日期保存，不做跨天改写。
+    const crossedDay = !isEditing && saveDate !== this.data.todayKey;
 
     this.setData({ saving: true });
     try {
@@ -196,6 +226,15 @@ Page({
         note,
       });
       this.setData({ hasEntry: true, saving: false });
+
+      if (isEditing) {
+        wx.showToast({ title: '已保存补记', icon: 'none' });
+        wx.navigateTo({
+          url: `/pages/today-result/today-result?date=${saveDate}&mode=history`,
+        });
+        return;
+      }
+
       if (crossedDay) {
         wx.showToast({ title: '已跨天，记录到今天', icon: 'none' });
       }

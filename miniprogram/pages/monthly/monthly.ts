@@ -1,6 +1,7 @@
 import { monthKey, monthLabel } from '../../core/date';
 import { isProActive, planLabel } from '../../core/entitlement';
 import { filterByMonth, percent, uniqueRecordedDays } from '../../core/stats';
+import { STATUS_COLORS } from '../../core/theme';
 import type { MonthlyInsights, SceneCount, Status } from '../../core/types';
 import { STATUSES } from '../../core/types';
 import { readDevUnlock } from '../../data/dev-unlock';
@@ -15,17 +16,6 @@ interface DistributionRow {
 interface SceneRow extends SceneCount {
   percent: number;
 }
-
-const STATUS_COLORS: Record<Status, string> = {
-  兴奋: '#d99a3d',
-  开心: '#e0a95a',
-  紧绷: '#c17a58',
-  烦躁: '#b4635f',
-  平稳: '#5f8a6e',
-  低落: '#8b7f9d',
-  低电量: '#6f87a6',
-  麻木: '#948c7e',
-};
 
 Page({
   data: {

@@ -6,7 +6,8 @@
     "pages/today-result/today-result",
     "pages/monthly/monthly",
     "pages/paywall/paywall",
-    "pages/history/history"
+    "pages/history/history",
+    "pages/profile/profile"
   ],
   "window": {
     "navigationBarTitleText": "今日角色",

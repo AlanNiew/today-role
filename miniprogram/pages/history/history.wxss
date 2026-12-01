@@ -62,3 +62,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.head-actions {
+  align-items: center;
+  display: flex;
+}
+
+.head-actions picker {
+  margin-right: 12rpx;
+}
+
+.history-row__edit {
+  color: #2f5d45;
+  font-size: 23rpx;
+  margin-right: 12rpx;
+  padding: 8rpx 10rpx;
+}

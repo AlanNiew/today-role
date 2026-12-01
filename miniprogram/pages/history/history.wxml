@@ -4,7 +4,12 @@
       <view class="eyebrow">HISTORY</view>
       <view class="display" style="margin-top: 6rpx;">历史记录</view>
     </view>
-    <view class="tag tag--outline" wx:if="{{count > 0}}">{{count}} 条</view>
+    <view class="head-actions">
+      <picker mode="date" end="{{todayKey}}" bindchange="onPickDate">
+        <view class="tag tag--sage">补记</view>
+      </picker>
+      <view class="tag tag--outline" wx:if="{{count > 0}}">{{count}} 条</view>
+    </view>
   </view>
 
   <view wx:if="{{loading}}" class="empty">
@@ -42,11 +47,12 @@
             <view class="history-row__combo">{{row.status}} × {{row.scene}}</view>
             <view wx:if="{{row.note}}" class="history-row__note">{{row.note}}</view>
           </view>
+          <view class="history-row__edit" catchtap="onEditEntry" data-date="{{row.date}}">编辑</view>
           <view class="row-arrow">›</view>
         </view>
       </view>
     </view>
   </block>
 
-  <view class="footer-note">只读取本机记录；点某一天可查看当天碎片。</view>
+  <view class="footer-note">只读取本机记录；点某一天可回看，点「编辑」可补记或修改；右上角「补记」可补没有记录的日期。</view>
 </view>

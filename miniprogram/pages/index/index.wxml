@@ -1,4 +1,9 @@
 <view class="page home-page">
+  <view wx:if="{{editingDate}}" class="edit-banner reveal">
+    <view class="edit-banner__text">正在补记 <text class="edit-banner__date">{{editingLabel}}</text> 的记录</view>
+    <view class="edit-banner__cancel" hover-class="btn-hover" bindtap="onCancelEdit">取消</view>
+  </view>
+
   <view class="hero reveal">
     <view class="hero__top">
       <view class="brand">
@@ -107,9 +112,9 @@
       loading="{{saving}}"
       disabled="{{saving || loading}}"
       bindtap="onSave"
-    >{{hasEntry ? '更新今天的记录' : '保存今天的记录'}}</button>
+    >{{editingDate ? '保存补记' : (hasEntry ? '更新今天的记录' : '保存今天的记录')}}</button>
     <button
-      wx:if="{{hasEntry}}"
+      wx:if="{{hasEntry && !editingDate}}"
       class="btn btn--link cta-link"
       hover-class="btn-hover"
       bindtap="onOpenTodayResult"
