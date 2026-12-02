@@ -79,6 +79,7 @@ today-role/
 │   │   └── v1.1-plan.md          # v1.1 分类升级执行方案（40 格标签 / 迁移 / 测试）
 │   └── release/
 │       ├── platform-setup.md     # 小程序平台填写包（名称/头像/简介/类目/隐私/备案/提审）
+│       ├── privacy-guide.md      # 用户隐私保护指引填写稿（剪切板用途 / 变更告知 / 完整正文）
 │       └── assets/               # 小程序头像（512 / 144 / 1024）
 ├── miniprogram/
 │   ├── app.ts / app.json / app.wxss
