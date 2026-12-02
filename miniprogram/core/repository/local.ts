@@ -1,5 +1,5 @@
 import { isValidDateKey } from '../date';
-import { createFreeEntitlement } from '../entitlement';
+import { createFreeEntitlement, normalizePlan } from '../entitlement';
 import { migrateEntries, TAXONOMY_VERSION } from '../migration';
 import { isKnownScene, isKnownStatus, sortByDate } from '../stats';
 import type { DailyEntry, Entitlement, MonthlyCard, WeeklySnapshot } from '../types';
@@ -258,7 +258,7 @@ export class LocalRepository implements Repository {
     if (!stored || typeof stored !== 'object') {
       return createFreeEntitlement(userId);
     }
-    const plan = stored.plan === 'mock_pro' ? 'mock_pro' : 'free';
+    const plan = normalizePlan(stored.plan);
     return {
       userId,
       isPro: stored.isPro === true,
@@ -273,7 +273,7 @@ export class LocalRepository implements Repository {
     this.writeJson('entitlement', {
       userId,
       isPro: entitlement.isPro === true,
-      plan: entitlement.plan === 'mock_pro' ? 'mock_pro' : 'free',
+      plan: normalizePlan(entitlement.plan),
       expiresAt: entitlement.expiresAt,
     });
   }

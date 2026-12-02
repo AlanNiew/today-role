@@ -18,6 +18,8 @@ Page({
     appVersion: APP_CONFIG.appVersion,
     /** 仅本机解锁后展示「载入演示数据」；默认所有环境隐藏 */
     showDevTools: false,
+    /** 套餐标签：真实 Pro 或开发解锁时展示 */
+    showPlan: false,
     /** Mock Pro 与本机解锁同规则，默认所有环境隐藏 */
     showPro: false,
     exporting: false,
@@ -39,14 +41,16 @@ Page({
       const today = new Date();
       const month = monthKey(today);
       const showPro = this.data.showPro;
+      const proActive = isProActive(entitlement);
       this.setData({
         loading: false,
         recordedDays: uniqueRecordedDays(entries).length,
         currentMonthDays: filterByMonth(entries, month).length,
         streak: currentStreak(entries, today),
         firstDateLabel: entries.length > 0 ? formatDateLabel(entries[0].date) : '还没有记录',
-        isPro: showPro && isProActive(entitlement),
-        planText: showPro ? planLabel(entitlement) : '免费版',
+        isPro: proActive,
+        planText: proActive ? planLabel(entitlement) : '免费版',
+        showPlan: proActive || showPro,
       });
     } catch (error) {
       console.error('读取本地统计失败', error);

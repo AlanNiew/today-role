@@ -8,7 +8,7 @@
           <view style="color: #2a382f; font-size: 32rpx; font-weight: 600; margin-top: 2rpx;">你的记录</view>
         </view>
       </view>
-      <view wx:if="{{showPro}}" class="tag {{isPro ? 'tag--gold' : 'tag--outline'}}">{{planText}}</view>
+      <view wx:if="{{showPlan}}" class="tag {{isPro ? 'tag--gold' : 'tag--outline'}}">{{planText}}</view>
     </view>
 
     <view class="stats-row">

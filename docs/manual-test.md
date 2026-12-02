@@ -87,7 +87,7 @@
 - [ ] 在开发者工具 Console 执行 `wx.setStorageSync('today-role.dev.unlock', true)` 后重新进入「我的」：出现「开发调试 / 载入演示数据」与 Mock 权益入口；月卡出现「更深一层」。
 - [ ] 执行 `wx.removeStorageSync('today-role.dev.unlock')` 后重新进入：上述入口全部消失。
 - [ ] 上传包 / 审核包 / 正式版默认是干净版本：解锁值只在本机 storage，不随代码上传。
-- [ ] 设置页页脚版本号为 v1.3.0，且与 `miniprogram/config.ts` 的 `appVersion` 一致。
+- [ ] 设置页页脚版本号为 v1.4.0，且与 `miniprogram/config.ts` 的 `appVersion` 一致。
 - [ ] 隐私说明包含「数据只保存在本机；卸载小程序或更换设备会丢失，建议定期导出备份」。
 - [ ] v1.0→v1.1 迁移：在 Storage 面板把 entries 中某条 scene 改成「工作」、另一条改成「关系」，删除 `today-role.v1.meta`；重进小程序后两条记录场景分别显示「工作/学习」「人际」，周/月缓存自动重建，`meta.taxonomyVersion` 为 2。
 
@@ -120,11 +120,18 @@
 - [ ] 调试区「重新查看首次引导」可再次触发（仅本机解锁后可见）。
 - [ ] 月卡缓存：同一天连续进入月卡两次，Storage 面板 `monthly` 的 `generatedAt` 不变；修改当天记录后再进，`generatedAt` 更新。
 
+## M10 收费通道预留（v1.4）
+
+- [ ] `miniprogram/config.ts` 的 `monetizationMode` 为 `off`（默认）；源码无 `wx.requestPayment`、无支付相关网络请求。
+- [ ] 未解锁调试时，用开发者工具「编译模式」直接打开付费页：显示「Pro 购买暂未开放」，无空白、无报错、无购买按钮。
+- [ ] 本机解锁后打开付费页：仍显示「模拟开通 Pro」，开通 / 关闭与之前一致（走 mock 调试入口，不是真实商品）。
+- [ ] `npm test` 覆盖：off 无商品/不可购买、mock 未解锁不暴露商品、mock 解锁可开通/恢复/关闭、`wxpay` 构造抛错。
+
 ## M6 测试与文档
 
 - [ ] `npm run typecheck` 无错误。
 - [ ] `npm run lint` 无错误；`npm run format:check` 通过。
-- [ ] `npm test` 全部用例通过（当前 62 个，包含端到端流程、分类迁移、资料卡聚合与缓存新鲜度）。
+- [ ] `npm test` 全部用例通过（当前 71 个，包含端到端流程、分类迁移、资料卡聚合、缓存新鲜度与收费通道预留）。
 - [ ] `npm run check:structure` 通过：页面四件套、tabBar、WXML 标签 / 事件、文案红线、隐私入口、无网络调用。
 - [ ] `npm run check` 一条命令全绿（与 CI 一致）。
 - [ ] README 的「快速开始」「命令」「目录结构」「数据层切换」「生成器切换」与项目实际一致；开发约束与 `docs/development-notes.md` 一致。
@@ -138,7 +145,7 @@
 - [ ] 今日碎片、周快照、月卡、Pro 文案中不出现：诊断、抑郁、焦虑、人格类型、治疗、障碍等词。
 - [ ] 不出现「你就是……的人」「你属于……」等定性句式。
 - [ ] 不出现分享奖励、分享解锁、排行榜、评论、真人咨询入口。
-- [ ] 付费页无微信支付按钮，只有 mock 开关。
+- [ ] 付费页无微信支付按钮；`monetizationMode=off` 时未解锁只显示「暂未开放」，解锁调试后才出现 mock 开关。
 - [ ] 备注不会进入生成文案，也不会出现在任何分享内容里。
 
 ## 已知限制（手动测试时不必视为缺陷）

@@ -9,7 +9,7 @@ export type Status = (typeof STATUSES)[number];
 export const SCENES = ['工作/学习', '人际', '家庭', '独处', '身体'] as const;
 export type Scene = (typeof SCENES)[number];
 
-export type Plan = 'free' | 'mock_pro';
+export type Plan = 'free' | 'pro' | 'mock_pro';
 
 export interface DailyEntry {
   id: string;

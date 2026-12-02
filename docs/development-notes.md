@@ -88,10 +88,11 @@ core/* 不得 import wx、pages 或 data 层；tests 只依赖 core
 
 ## 7. 切换点：本地/云端、规则/LLM
 
-- `miniprogram/config.ts` 的 `dataMode` 与 `generatorMode` 是唯一切换点，页面不感知。
+- `miniprogram/config.ts` 的 `dataMode`、`generatorMode`、`monetizationMode` 是唯一切换点，页面不感知。
 - 实现 `CloudRepository` 时保持 `core/repository/types.ts` 接口，所有方法维持 Promise；云端需保证「同一 userId + date」唯一。
 - 接入 LLM 时：走自有服务端代理（小程序端不持有模型密钥）、失败回退 `RuleBasedGenerator`、输出仍要过锚点与红线校验。
-- 未实现的模式必须抛明确错误，不能静默回退（`dataMode === 'cloud'` 当前即 throw）。
+- 收费通道：页面只依赖 `core/purchase.ts` 的 `PurchaseService`。`off`（默认）无商品；`mock` 仅本机调试解锁后产生权益；`wxpay` 构造即抛错。真实 Pro 权益（`Plan='pro'` / `createProEntitlement`）应由服务端下发并在本地只读，**本地 `isPro` 永远不可信**；接支付前还要补商户号、服务端下单/回调、订单/退款、账号体系，并注意 iOS 虚拟支付限制。
+- 未实现的模式必须抛明确错误，不能静默回退（`dataMode === 'cloud'` 与 `monetizationMode === 'wxpay'` 当前即 throw）。
 
 ## 8. 改动检查清单
 
@@ -111,7 +112,7 @@ core/* 不得 import wx、pages 或 data 层；tests 只依赖 core
 - 开发者工具自带 CLI（安装目录下的 `cli.bat`，本机为 `D:\Program Files (x86)\Tencent\微信web开发者工具\cli.bat`），可用于打开/preview/自动化。使用前需在工具设置中开启「服务端口」并登录，因此**不放进 CI**。
 - 单元测试只覆盖 `core/`（无 `wx` 依赖）；页面层由结构检查 + 手动清单兜底。
 - 调试解锁（开发者工具 Console）：`wx.setStorageSync('today-role.dev.unlock', true)`；关闭用 `wx.removeStorageSync('today-role.dev.unlock')`。解锁值只在本机 storage，不会进上传包。
-- 设置页版本号来自 `miniprogram/config.ts` 的 `appVersion`（当前 `1.3.0`）；发版时与小程序后台提交的版本保持一致。
+- 设置页版本号来自 `miniprogram/config.ts` 的 `appVersion`（当前 `1.4.0`）；发版时与小程序后台提交的版本保持一致。
 
 ## 10. 已知技术债
 
@@ -122,3 +123,4 @@ core/* 不得 import wx、pages 或 data 层；tests 只依赖 core
 - 补记模式复用首页（`editingDate` + 顶部横幅），没有独立编辑页；后续若编辑字段变多再拆分。
 - 没有存储 schema 迁移框架，仅靠 key 前缀 `v1`、导出 `schemaVersion` 与 `meta.taxonomyVersion`。
 - Mock Pro 默认隐藏（本机解锁后才可见），无真实支付、订单、退款能力。
+- 真实支付未接：`PurchaseService` / `monetizationMode` / `Plan='pro'` 已预留，但无商户号、服务端、订单与账号体系；`isPro` 存本机可被修改，接支付前必须改为服务端下发/校验。

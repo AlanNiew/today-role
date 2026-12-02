@@ -97,8 +97,9 @@ Page({
       }
 
       const entitlement = await repository.getEntitlement();
-      const showPro = readDevUnlock();
-      const pro = showPro && isProActive(entitlement);
+      const pro = isProActive(entitlement);
+      // 真实 Pro 权益始终可见；未开通时仅在开发解锁下保留 mock 引导，正式用户看不到 Pro 文案
+      const showPro = pro || readDevUnlock();
 
       let insights: MonthlyInsights | null = null;
       if (pro) {

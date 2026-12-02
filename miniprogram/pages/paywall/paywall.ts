@@ -1,34 +1,76 @@
 import { createMockProEntitlement, isProActive, planLabel } from '../../core/entitlement';
+import type { PurchaseProduct } from '../../core/purchase';
 import { readDevUnlock } from '../../data/dev-unlock';
+
+type PurchaseTapEvent = { currentTarget: { dataset: { id?: string } } };
 
 Page({
   data: {
     loading: true,
-    toggling: false,
+    purchasing: false,
     isPro: false,
     planText: '免费版',
+    /** off / mock / wxpay：页面只读，不决定通道 */
+    mode: 'off',
+    products: [] as PurchaseProduct[],
+    /** 本机调试解锁：只用于展示「模拟开通」调试入口，不代表可购买 */
+    devUnlocked: false,
   },
 
   async onShow() {
-    // Mock Pro 默认全环境隐藏，只有本机解锁（开发调试）才可达
-    if (!readDevUnlock()) {
-      wx.switchTab({ url: '/pages/settings/settings' });
-      return;
-    }
     this.setData({ loading: true });
     try {
-      const repository = getApp<IAppOption>().globalData.repository;
-      const entitlement = await repository.getEntitlement();
-      const pro = isProActive(entitlement);
-      this.setData({ loading: false, isPro: pro, planText: planLabel(entitlement) });
+      const app = getApp<IAppOption>();
+      const [products, entitlement] = await Promise.all([
+        app.globalData.purchases.listProducts(),
+        app.globalData.repository.getEntitlement(),
+      ]);
+      const isPro = isProActive(entitlement);
+      this.setData({
+        loading: false,
+        products,
+        isPro,
+        planText: planLabel(entitlement),
+        mode: app.globalData.purchases.mode,
+        devUnlocked: readDevUnlock(),
+      });
     } catch (error) {
-      console.error('读取权益失败', error);
+      console.error('读取付费信息失败', error);
       this.setData({ loading: false });
+      wx.showToast({ title: '读取失败，请重试', icon: 'none' });
     }
   },
 
-  onToggle() {
-    if (this.data.toggling) {
+  /** 真实商品购买入口：当前 mode=off 时没有商品，不会被触发 */
+  async onPurchase(event: PurchaseTapEvent) {
+    const id = event.currentTarget.dataset.id;
+    if (!id || this.data.purchasing) {
+      return;
+    }
+    this.setData({ purchasing: true });
+    try {
+      const result = await getApp<IAppOption>().globalData.purchases.purchase(id);
+      if (result.ok) {
+        wx.showToast({ title: '已开通', icon: 'success' });
+        await this.onShow();
+      } else {
+        wx.showToast({ title: result.message, icon: 'none' });
+      }
+    } catch (error) {
+      console.error('购买失败', error);
+      wx.showToast({ title: '购买失败，请重试', icon: 'none' });
+    } finally {
+      this.setData({ purchasing: false });
+    }
+  },
+
+  /** 开发调试：模拟开通 / 关闭 Mock Pro（仅本机解锁后可见） */
+  onToggleMock() {
+    if (this.data.purchasing) {
+      return;
+    }
+    if (!readDevUnlock()) {
+      wx.showToast({ title: '未解锁调试', icon: 'none' });
       return;
     }
     const next = !this.data.isPro;
@@ -42,22 +84,19 @@ Page({
         if (!result.confirm) {
           return;
         }
-        this.setData({ toggling: true });
+        this.setData({ purchasing: true });
         try {
           const repository = getApp<IAppOption>().globalData.repository;
           const userId = await repository.getUserId();
           const nextEntitlement = createMockProEntitlement(userId, next);
           await repository.setEntitlement(nextEntitlement);
-          this.setData({
-            toggling: false,
-            isPro: next,
-            planText: planLabel(nextEntitlement),
-          });
           wx.showToast({ title: next ? '已模拟开通' : '已关闭', icon: 'success' });
+          await this.onShow();
         } catch (error) {
           console.error('更新权益失败', error);
-          this.setData({ toggling: false });
           wx.showToast({ title: '操作失败，请重试', icon: 'none' });
+        } finally {
+          this.setData({ purchasing: false });
         }
       },
     });
