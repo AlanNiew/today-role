@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { currentStreak, groupEntriesByMonthDesc } from '../miniprogram/core/stats';
+import { currentStreak, groupEntriesByMonthDesc, isSnapshotFresh } from '../miniprogram/core/stats';
 import { entry } from './helpers';
 
 const TODAY = new Date(2026, 10, 18);
@@ -108,4 +108,27 @@ test('历史分组：只有一个月时也按日期倒序', () => {
     groups[0].entries.map((item) => item.date),
     ['2026-11-20', '2026-11-15', '2026-11-02'],
   );
+});
+
+test('缓存新鲜度：当天生成且此后没有更新才可复用', () => {
+  const today = new Date(2026, 10, 18);
+  const sameDayNoon = new Date(2026, 10, 18, 12).getTime();
+  const sameDayMorning = new Date(2026, 10, 18, 8).getTime();
+  const previousDay = new Date(2026, 10, 17, 12).getTime();
+  const entries = [
+    {
+      ...entry('2026-11-18', '平稳', '工作/学习'),
+      updatedAt: new Date(2026, 10, 18, 10).getTime(),
+    },
+  ];
+
+  // 当天生成、晚于最后一条记录更新 → 可复用
+  assert.equal(isSnapshotFresh(sameDayNoon, entries, today), true);
+  // 当天生成、但早于记录更新 → 失效
+  assert.equal(isSnapshotFresh(sameDayMorning, entries, today), false);
+  // 非当天生成 → 失效
+  assert.equal(isSnapshotFresh(previousDay, entries, today), false);
+  // 没有任何记录时，只要当天生成即可复用
+  assert.equal(isSnapshotFresh(sameDayNoon, [], today), true);
+  assert.equal(isSnapshotFresh(previousDay, [], today), false);
 });

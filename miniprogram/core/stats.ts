@@ -19,6 +19,18 @@ export function isKnownScene(value: unknown): value is Scene {
 }
 
 /**
+ * 缓存快照是否可复用：今天生成，且此后没有更新过任何记录。
+ * 周快照与月卡共用同一规则；跨天或记录变更后自动失效。
+ */
+export function isSnapshotFresh(generatedAt: number, entries: DailyEntry[], today: Date): boolean {
+  if (toDateKey(new Date(generatedAt)) !== toDateKey(today)) {
+    return false;
+  }
+  const latestUpdate = entries.reduce((max, entry) => Math.max(max, entry.updatedAt), 0);
+  return generatedAt >= latestUpdate;
+}
+
+/**
  * 仅用于「找模式 / 排序」的参考值，不是心理量表。
  * v1.1：兴奋 7 → 麻木 0（含 开心 / 低落 两格）。
  */

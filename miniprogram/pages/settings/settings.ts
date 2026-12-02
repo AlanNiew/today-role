@@ -3,6 +3,7 @@ import { formatDateLabel, monthKey, pad2, toDateKey } from '../../core/date';
 import { isProActive, planLabel } from '../../core/entitlement';
 import { buildDemoEntries } from '../../core/seed';
 import { currentStreak, filterByMonth, uniqueRecordedDays } from '../../core/stats';
+import { resetOnboarding } from '../../data/onboarding';
 import { readDevUnlock } from '../../data/dev-unlock';
 
 Page({
@@ -172,6 +173,15 @@ Page({
 
   onOpenHistory() {
     wx.navigateTo({ url: '/pages/history/history' });
+  },
+
+  /** 调试用：清掉已读标记，下次进首页重新看到 3 步引导 */
+  onReplayOnboarding() {
+    if (!readDevUnlock()) {
+      return;
+    }
+    resetOnboarding();
+    wx.switchTab({ url: '/pages/index/index' });
   },
 
   onOpenPaywall() {

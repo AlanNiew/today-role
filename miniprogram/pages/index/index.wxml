@@ -121,4 +121,54 @@
     >查看今日碎片 ›</button>
     <view class="trust-line">只存在本机 · 不上传 · 随时可导出或清空</view>
   </view>
+
+  <view wx:if="{{showOnboarding}}" class="onboarding">
+    <view class="onboarding__mask"></view>
+    <view class="onboarding__card">
+      <view class="onboarding__skip" hover-class="btn-hover" bindtap="onOnboardingSkip">跳过</view>
+      <view class="onboarding__step">0{{onboardingStep}} / 03</view>
+
+      <block wx:if="{{onboardingStep === 1}}">
+        <view class="onboarding__title">5 秒，记下今天</view>
+        <view class="onboarding__desc">选一个状态、一个生活领域。不用写长文，也不用想措辞。</view>
+        <view class="onboarding__demo">
+          <view class="onboarding-chip">低电量</view>
+          <view class="onboarding-chip">工作/学习</view>
+        </view>
+      </block>
+
+      <block wx:elif="{{onboardingStep === 2}}">
+        <view class="onboarding__title">换一张今天的角色碎片</view>
+        <view class="onboarding__desc">它会引用你今天的选择和最近几天的记录，只描述这一天，不给你下结论。</view>
+        <view class="onboarding__demo onboarding__demo--fragment">
+          <view class="onboarding__fragment-label">省电模式的工作者</view>
+          <view class="onboarding__fragment-meta">低电量 × 工作/学习 · 近 7 天第 2 次</view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="onboarding__title">数据只在你手机里</view>
+        <view class="onboarding__desc">不登录、不上传、不同步；可以随时导出备份，或一键清空。</view>
+        <view class="onboarding__demo onboarding__demo--privacy">仅本机存储 · 无网络请求</view>
+      </block>
+
+      <view class="onboarding__dots">
+        <view
+          wx:for="{{onboardingDots}}"
+          wx:key="*this"
+          class="onboarding__dot {{onboardingStep === item ? 'is-active' : ''}}"
+        ></view>
+      </view>
+
+      <button
+        wx:if="{{onboardingStep < 3}}"
+        class="btn btn--primary"
+        hover-class="btn-hover"
+        bindtap="onOnboardingNext"
+      >下一步</button>
+      <button wx:else class="btn btn--primary" hover-class="btn-hover" bindtap="onOnboardingFinish">
+        开始记录
+      </button>
+    </view>
+  </view>
 </view>

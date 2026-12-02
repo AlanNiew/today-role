@@ -1,8 +1,8 @@
 import { monthKey, monthLabel } from '../../core/date';
 import { isProActive, planLabel } from '../../core/entitlement';
-import { filterByMonth, percent, uniqueRecordedDays } from '../../core/stats';
+import { filterByMonth, isSnapshotFresh, percent, uniqueRecordedDays } from '../../core/stats';
 import { STATUS_COLORS } from '../../core/theme';
-import type { MonthlyInsights, SceneCount, Status } from '../../core/types';
+import type { MonthlyCard, MonthlyInsights, SceneCount, Status } from '../../core/types';
 import { STATUSES } from '../../core/types';
 import { readDevUnlock } from '../../data/dev-unlock';
 
@@ -61,30 +61,41 @@ Page({
       const month = monthKey(today);
       const userId = await repository.getUserId();
       const entries = await repository.listEntries();
-      const result = await app.globalData.generator.generateMonthlyCard({
-        entries,
-        month,
-        today,
-        userId,
-      });
+      const days = uniqueRecordedDays(filterByMonth(entries, month)).length;
 
-      if (!result.ok) {
-        this.setData({
-          loading: false,
-          blocked: true,
+      // 复用「今天生成且此后没有新记录」的月卡缓存，避免每次进入都全量重算。
+      // 记录变更 / 跨天 / 清空 / 演示数据都会让缓存失效（清空与替换记录会主动删缓存）。
+      const cached = await repository.getMonthlyCard(month);
+      let card: MonthlyCard | null =
+        cached && days >= 10 && isSnapshotFresh(cached.generatedAt, entries, today) ? cached : null;
+
+      if (!card) {
+        const result = await app.globalData.generator.generateMonthlyCard({
+          entries,
           month,
-          monthLabel: monthLabel(month),
-          monthShort: month.replace('-', '.'),
-          recordedDays: result.recordedDays,
-          requiredDays: result.requiredDays,
-          progress: percent(result.recordedDays, result.requiredDays),
-          message: result.message,
+          today,
+          userId,
         });
-        return;
+
+        if (!result.ok) {
+          this.setData({
+            loading: false,
+            blocked: true,
+            month,
+            monthLabel: monthLabel(month),
+            monthShort: month.replace('-', '.'),
+            recordedDays: result.recordedDays,
+            requiredDays: result.requiredDays,
+            progress: percent(result.recordedDays, result.requiredDays),
+            message: result.message,
+          });
+          return;
+        }
+
+        card = result.value;
+        await repository.saveMonthlyCard(card);
       }
 
-      const card = result.value;
-      await repository.saveMonthlyCard(card);
       const entitlement = await repository.getEntitlement();
       const showPro = readDevUnlock();
       const pro = showPro && isProActive(entitlement);
@@ -104,7 +115,6 @@ Page({
         }
       }
 
-      const days = uniqueRecordedDays(filterByMonth(entries, month)).length;
       const distribution = STATUSES.map((status) => ({
         status,
         count: card.statusDistribution[status],

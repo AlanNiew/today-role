@@ -83,6 +83,8 @@ core/* 不得 import wx、pages 或 data 层；tests 只依赖 core
 - 分类版本迁移：`core/migration.ts` + `LocalRepository` 启动钩子；`meta.taxonomyVersion` 幂等；迁移时清空 `weekly`/`monthly` 派生缓存。**迁移单向**：v1.1 之后回退 v1.0 代码会读不懂新场景值。
 - 场景改名历史：v1.0「工作/关系」→ v1.1「工作/学习/人际」，不要把旧值写回代码。
 - 单一来源：40 格标签只在 `core/labels.ts`（规则生成与资料卡共用 `labelOf`）；状态 / 场景色板只在 `core/theme.ts`；资料卡聚合在 `core/profile.ts`（纯函数，可单测）。
+- 首次引导标记落在 `today-role.v1.onboarded`（`data/onboarding.ts`）：属前缀键，**清空数据后会重新出现**；已有记录的老用户升级时自动补写标记，不打扰。
+- 周/月缓存共用新鲜度规则 `isSnapshotFresh`（`core/stats.ts`）：当天生成且此后没有更新记录才复用；跨天、改记录、清空 / 替换记录都会失效。
 
 ## 7. 切换点：本地/云端、规则/LLM
 
@@ -109,13 +111,14 @@ core/* 不得 import wx、pages 或 data 层；tests 只依赖 core
 - 开发者工具自带 CLI（安装目录下的 `cli.bat`，本机为 `D:\Program Files (x86)\Tencent\微信web开发者工具\cli.bat`），可用于打开/preview/自动化。使用前需在工具设置中开启「服务端口」并登录，因此**不放进 CI**。
 - 单元测试只覆盖 `core/`（无 `wx` 依赖）；页面层由结构检查 + 手动清单兜底。
 - 调试解锁（开发者工具 Console）：`wx.setStorageSync('today-role.dev.unlock', true)`；关闭用 `wx.removeStorageSync('today-role.dev.unlock')`。解锁值只在本机 storage，不会进上传包。
-- 设置页版本号来自 `miniprogram/config.ts` 的 `appVersion`（当前 `1.2.0`）；发版时与小程序后台提交的版本保持一致。
+- 设置页版本号来自 `miniprogram/config.ts` 的 `appVersion`（当前 `1.3.0`）；发版时与小程序后台提交的版本保持一致。
 
 ## 10. 已知技术债
 
 - 没有页面级自动化 e2e（可评估 `miniprogram-automator`，但依赖开发者工具登录与服务端口）。
-- 月卡缓存只写不读（每次进入月卡页全量重算）；数据量小，暂不优化。
 - 资料卡每次进入都全量聚合（O(n)），记录量小可接受；若未来记录上千条再考虑缓存。
+- 月卡缓存已改为「当天复用」，但 Pro 深度内容（`insights`）仍每次按需生成，不落缓存。
+- 补记模式复用首页（`editingDate` + 顶部横幅），没有独立编辑页；后续若编辑字段变多再拆分。
 - 补记模式复用首页（`editingDate` + 顶部横幅），没有独立编辑页；后续若编辑字段变多再拆分。
 - 没有存储 schema 迁移框架，仅靠 key 前缀 `v1`、导出 `schemaVersion` 与 `meta.taxonomyVersion`。
 - Mock Pro 默认隐藏（本机解锁后才可见），无真实支付、订单、退款能力。

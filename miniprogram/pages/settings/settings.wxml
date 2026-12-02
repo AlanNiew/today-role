@@ -113,6 +113,7 @@
       <view class="tag tag--gold">会覆盖</view>
     </view>
     <button class="btn btn--ghost" style="margin-top: 20rpx;" hover-class="btn-hover" loading="{{seeding}}" bindtap="onSeedDemo">载入演示数据</button>
+    <button class="btn btn--link" style="margin-top: 8rpx;" hover-class="btn-hover" bindtap="onReplayOnboarding">重新查看首次引导</button>
   </view>
 
   <view class="footer-note">

@@ -1,6 +1,7 @@
 import { parseDateKey, toDateKey, weekdayLabel } from '../../core/date';
 import { isKnownScene, isKnownStatus } from '../../core/stats';
 import { SCENES, STATUSES, type Scene, type Status } from '../../core/types';
+import { isOnboarded, markOnboarded } from '../../data/onboarding';
 
 type TapEvent = { currentTarget: { dataset: { value?: string } } };
 type NoteEvent = { detail: { value: string } };
@@ -63,6 +64,10 @@ Page({
     /** 补记模式：非空表示正在编辑该日期（YYYY-MM-DD），保存时写到这天 */
     editingDate: '',
     editingLabel: '',
+    /** 首次引导：仅在全新用户（无任何记录）第一次进入时展示 */
+    showOnboarding: false,
+    onboardingStep: 1,
+    onboardingDots: [1, 2, 3],
     saving: false,
     loading: true,
   },
@@ -74,9 +79,32 @@ Page({
       // 一次性参数：读取后立刻清空，避免返回首页时又进入补记
       app.globalData.pendingEditDate = undefined;
       await this.loadEntryFor(pending, true);
+      await this.maybeShowOnboarding();
       return;
     }
     await this.loadEntryFor(toDateKey(new Date()), false);
+    await this.maybeShowOnboarding();
+  },
+
+  /**
+   * 老用户升级（已有记录）不打扰，直接标记为已看过；
+   * 全新用户才展示 3 步引导。
+   */
+  async maybeShowOnboarding() {
+    if (isOnboarded()) {
+      return;
+    }
+    try {
+      const repository = getApp<IAppOption>().globalData.repository;
+      const entries = await repository.listEntries();
+      if (entries.length > 0) {
+        markOnboarded();
+        return;
+      }
+      this.setData({ showOnboarding: true, onboardingStep: 1 });
+    } catch (error) {
+      console.error('检查首次引导失败', error);
+    }
   },
 
   /**
@@ -171,6 +199,20 @@ Page({
   /** 退出补记模式，回到今天的记录 */
   async onCancelEdit() {
     await this.loadEntryFor(toDateKey(new Date()), false);
+  },
+
+  onOnboardingNext() {
+    this.setData({ onboardingStep: Math.min(3, this.data.onboardingStep + 1) });
+  },
+
+  onOnboardingFinish() {
+    markOnboarded();
+    this.setData({ showOnboarding: false });
+  },
+
+  onOnboardingSkip() {
+    markOnboarded();
+    this.setData({ showOnboarding: false });
   },
 
   /** 已记录时直接查看今日碎片，不必再保存一次 */

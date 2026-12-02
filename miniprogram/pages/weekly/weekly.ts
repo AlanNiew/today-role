@@ -6,7 +6,7 @@ import {
   toDateKey,
   weekdayLabel,
 } from '../../core/date';
-import { percent, recentEntries, uniqueRecordedDays } from '../../core/stats';
+import { percent, isSnapshotFresh, recentEntries, uniqueRecordedDays } from '../../core/stats';
 import type { Pattern } from '../../core/types';
 
 interface WeekDot {
@@ -76,12 +76,7 @@ Page({
       // 演示数据 / 清空会整体清理周缓存，这里一定能感知并重新生成。
       const weekStart = toDateKey(startOfWeekMonday(todayDate));
       const cached = await repository.getWeeklySnapshot(weekStart);
-      const latestUpdate = entries.reduce((max, entry) => Math.max(max, entry.updatedAt), 0);
-      if (
-        cached &&
-        toDateKey(new Date(cached.generatedAt)) === todayKey &&
-        cached.generatedAt >= latestUpdate
-      ) {
+      if (cached && isSnapshotFresh(cached.generatedAt, entries, today)) {
         this.setData({
           loading: false,
           blocked: false,
