@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>今天什么角色 · 头像方案 A「今日一页」</title>
+    <style>
+      :root {
+        --ink: #22302a;
+        --muted: #6b6f63;
+        --paper: #f4f1ea;
+        --line: #ddd4c2;
+        --accent: #2f5d45;
+        --gold: #d99a3d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 48px 32px 72px;
+      }
+      header h1 {
+        font-family: "Songti SC", "Noto Serif CJK SC", "STSong", serif;
+        font-size: 34px;
+        margin: 0 0 8px;
+        letter-spacing: 1px;
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 44px;
+        align-items: center;
+        margin: 40px 0 16px;
+      }
+      .icon-frame {
+        width: 340px;
+        height: 340px;
+        border-radius: 34px;
+        overflow: hidden;
+        box-shadow:
+          0 24px 60px rgba(34, 48, 42, 0.18),
+          0 2px 0 rgba(255, 255, 255, 0.5) inset;
+      }
+      .icon-frame svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .hero-copy h2 {
+        font-family: "Songti SC", "Noto Serif CJK SC", "STSong", serif;
+        font-size: 26px;
+        margin: 0 0 12px;
+      }
+      .hero-copy p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+        margin: 0 0 18px;
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .fact {
+        background: #fffdf8;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--ink);
+        font-size: 12px;
+        padding: 7px 14px;
+      }
+      .panel {
+        background: #fffdf8;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        margin-top: 26px;
+        padding: 26px 28px;
+      }
+      .panel h3 {
+        font-size: 15px;
+        letter-spacing: 0.4px;
+        margin: 0 0 18px;
+      }
+      .panel h3 span {
+        color: var(--muted);
+        font-weight: 400;
+        margin-left: 8px;
+      }
+      .size-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 26px;
+      }
+      .size-item {
+        text-align: center;
+      }
+      .size-item svg {
+        display: block;
+        border-radius: 22%;
+        box-shadow: 0 6px 18px rgba(34, 48, 42, 0.16);
+      }
+      .size-item span {
+        color: var(--muted);
+        display: block;
+        font-size: 11px;
+        margin-top: 8px;
+      }
+      .circle-item {
+        border-radius: 50%;
+        overflow: hidden;
+        box-shadow: 0 6px 18px rgba(34, 48, 42, 0.16);
+      }
+      .circle-item svg {
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 22px;
+      }
+      button,
+      label.toggle {
+        background: #fffdf8;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--ink);
+        cursor: pointer;
+        font-size: 13px;
+        padding: 10px 16px;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease;
+      }
+      button:hover,
+      label.toggle:hover {
+        border-color: #b9a98c;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fffdf8;
+      }
+      button.primary:hover {
+        background: #274d38;
+      }
+      .theme-group {
+        display: flex;
+        gap: 8px;
+      }
+      .theme-group button.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(47, 93, 69, 0.16);
+      }
+      label.toggle {
+        align-items: center;
+        display: inline-flex;
+        gap: 8px;
+        user-select: none;
+      }
+      label.toggle input {
+        accent-color: var(--accent);
+        margin: 0;
+      }
+      .spec {
+        border-collapse: collapse;
+        font-size: 13px;
+        width: 100%;
+      }
+      .spec th,
+      .spec td {
+        border-bottom: 1px solid #e9e2d2;
+        padding: 10px 8px;
+        text-align: left;
+      }
+      .spec th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .spec td code {
+        background: #f3eee2;
+        border-radius: 6px;
+        font-size: 12px;
+        padding: 2px 6px;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 12.5px;
+        line-height: 1.8;
+        margin: 14px 0 0;
+      }
+      .footer {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 40px;
+      }
+      @media (max-width: 820px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .icon-frame {
+          height: 300px;
+          width: 300px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>今天什么角色 · 头像方案 A「今日一页」</h1>
+        <p>
+          折角纸页 + 金色印记：每天翻开一页，盖一个属于今天的点。纯 SVG 几何绘制，可一键导出
+          1024 / 512 / 144 PNG 与 SVG。
+        </p>
+      </header>
+
+      <section class="hero">
+        <div class="icon-frame" id="hero-frame"></div>
+        <div class="hero-copy">
+          <h2>每天一页，今天什么角色</h2>
+          <p>
+            没有太阳、没有脸、没有票券虚线——只有三个形状：纸页、折角、金色印记。缩到 48px
+            仍然是一张“今天的纸”，而不是一团细节。
+          </p>
+          <div class="facts">
+            <span class="fact">主体约 55% 宽 · 62% 高</span>
+            <span class="fact">三色以内</span>
+            <span class="fact">无文字</span>
+            <span class="fact">圆形 / 圆角裁切都安全</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>不同尺寸预览 <span>微信列表、搜索结果、分享卡片</span></h3>
+        <div class="size-row" id="size-row"></div>
+        <p class="note">
+          最后一枚是圆形裁切预览：微信资料页 / 搜索结果按圆形显示，分享卡片按圆角方形显示，两种都不能切到纸页。
+        </p>
+      </section>
+
+      <section class="panel">
+        <h3>配色与导出</h3>
+        <div class="controls">
+          <div class="theme-group" id="theme-group"></div>
+          <label class="toggle">
+            <input type="checkbox" id="guides-toggle" />
+            显示安全区 / 圆形参考线
+          </label>
+        </div>
+        <div class="controls">
+          <button class="primary" data-size="1024">下载 1024 PNG</button>
+          <button data-size="512">下载 512 PNG</button>
+          <button data-size="144">下载 144 PNG</button>
+          <button id="download-svg">下载 SVG</button>
+        </div>
+        <p class="note">
+          导出为方形满底 PNG（微信会自动做圆角 / 圆形裁切）；SVG 方便以后改色或重绘。安全区参考线不会导出。
+        </p>
+      </section>
+
+      <section class="panel">
+        <h3>几何规格 <span>以 1024 × 1024 为画布</span></h3>
+        <table class="spec">
+          <tr>
+            <th>元素</th>
+            <th>参数</th>
+          </tr>
+          <tr>
+            <td>纸页</td>
+            <td>
+              位置 <code>x 232, y 192</code>，尺寸 <code>560 × 640</code>，圆角
+              <code>48</code>，占画面宽 54.7% / 高 62.5%
+            </td>
+          </tr>
+          <tr>
+            <td>折角</td>
+            <td>右上角切角 <code>144</code>（纸页宽的 25.7%），折片用略深的奶油色区分</td>
+          </tr>
+          <tr>
+            <td>金色印记</td>
+            <td>
+              圆心 <code>(512, 614)</code>，半径 <code>92</code>，直径约为纸页宽的 32.9%
+            </td>
+          </tr>
+          <tr>
+            <td>安全边距</td>
+            <td>主体距画布边缘 ≥ 21%，圆形裁切（直径 1024）不会切到纸页</td>
+          </tr>
+          <tr>
+            <td>配色</td>
+            <td>
+              主色 <code>#2F5D45</code> / 纸页 <code>#FFFCF6</code> / 折片
+              <code>#EFE6D3</code> / 印记 <code>#D99A3D</code>
+            </td>
+          </tr>
+        </table>
+      </section>
+
+      <p class="footer">
+        方案 A · 今日一页。所有形状由代码绘制，可精确复现；若需要微调比例，直接改脚本里的
+        GEOMETRY 常量即可。
+      </p>
+    </div>
+
+    <script>
+      const GEOMETRY = {
+        page: { x: 232, y: 192, w: 560, h: 640, r: 48 },
+        fold: 144,
+        dot: { cx: 512, cy: 614, r: 92 },
+      };
+
+      const THEMES = {
+        sage: {
+          name: '鼠尾草绿（主）',
+          bg: '#2F5D45',
+          page: '#FFFCF6',
+          fold: '#EFE6D3',
+          dot: '#D99A3D',
+        },
+        cream: {
+          name: '奶油底（清爽）',
+          bg: '#F5EFE3',
+          page: '#2F5D45',
+          fold: '#264A38',
+          dot: '#D99A3D',
+        },
+        terracotta: {
+          name: '陶土（醒目）',
+          bg: '#C17A58',
+          page: '#FFFCF6',
+          fold: '#EFE6D3',
+          dot: '#2F5D45',
+        },
+      };
+
+      let currentTheme = 'sage';
+      let showGuides = false;
+
+      function pagePath() {
+        const { x, y, w, h, r } = GEOMETRY.page;
+        const L = x;
+        const T = y;
+        const R = x + w;
+        const B = y + h;
+        const F = GEOMETRY.fold;
+        return [
+          `M ${L + r} ${T}`,
+          `H ${R - F}`,
+          `L ${R} ${T + F}`,
+          `V ${B - r}`,
+          `Q ${R} ${B} ${R - r} ${B}`,
+          `H ${L + r}`,
+          `Q ${L} ${B} ${L} ${B - r}`,
+          `V ${T + r}`,
+          `Q ${L} ${T} ${L + r} ${T}`,
+          'Z',
+        ].join(' ');
+      }
+
+      function foldPath() {
+        const { x, y, w } = GEOMETRY.page;
+        const T = y;
+        const R = x + w;
+        const F = GEOMETRY.fold;
+        return `M ${R - F} ${T} L ${R - F} ${T + F} L ${R} ${T + F} Z`;
+      }
+
+      function cutPath() {
+        const { x, y, w } = GEOMETRY.page;
+        const T = y;
+        const R = x + w;
+        const F = GEOMETRY.fold;
+        return `M ${R - F} ${T} L ${R} ${T} L ${R} ${T + F} Z`;
+      }
+
+      function iconMarkup(theme, size, guides) {
+        const t = THEMES[theme];
+        const { cx, cy, r } = GEOMETRY.dot;
+        const guide = guides
+          ? `
+            <circle cx="512" cy="512" r="512" fill="none" stroke="rgba(255,255,255,0.55)" stroke-dasharray="14 12" stroke-width="4"/>
+            <circle cx="512" cy="512" r="358" fill="none" stroke="rgba(255,255,255,0.35)" stroke-dasharray="10 14" stroke-width="3"/>
+            <rect x="123" y="123" width="778" height="778" fill="none" stroke="rgba(255,255,255,0.3)" stroke-dasharray="8 14" stroke-width="3"/>
+          `
+          : '';
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="${size}" height="${size}" role="img" aria-label="今天什么角色 头像">
+          <rect width="1024" height="1024" fill="${t.bg}"/>
+          <path d="${pagePath()}" fill="${t.page}"/>
+          <path d="${cutPath()}" fill="${t.bg}"/>
+          <path d="${foldPath()}" fill="${t.fold}"/>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="${t.dot}"/>
+          ${guide}
+        </svg>`;
+      }
+
+      function renderAll() {
+        document.getElementById('hero-frame').innerHTML = iconMarkup(
+          currentTheme,
+          340,
+          showGuides,
+        );
+
+        const sizes = [144, 96, 64, 48, 32];
+        const row = document.getElementById('size-row');
+        row.innerHTML =
+          sizes
+            .map(
+              (size) => `
+              <div class="size-item">
+                <div style="width:${size}px;height:${size}px">${iconMarkup(currentTheme, size, false)}</div>
+                <span>${size} px</span>
+              </div>`,
+            )
+            .join('') +
+          `
+          <div class="size-item">
+            <div class="circle-item" style="width:96px;height:96px">${iconMarkup(currentTheme, 96, false)}</div>
+            <span>圆形裁切</span>
+          </div>`;
+
+        document.getElementById('theme-group').innerHTML = Object.entries(THEMES)
+          .map(
+            ([key, theme]) =>
+              `<button data-theme="${key}" class="${key === currentTheme ? 'active' : ''}">${theme.name}</button>`,
+          )
+          .join('');
+      }
+
+      document.getElementById('theme-group').addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-theme]');
+        if (!button) {
+          return;
+        }
+        currentTheme = button.dataset.theme;
+        renderAll();
+      });
+
+      document.getElementById('guides-toggle').addEventListener('change', (event) => {
+        showGuides = event.target.checked;
+        renderAll();
+      });
+
+      function download(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+
+      document.querySelectorAll('button[data-size]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const size = Number(button.dataset.size);
+          const svg = iconMarkup(currentTheme, size, false);
+          const image = new Image();
+          image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const context = canvas.getContext('2d');
+          context.drawImage(image, 0, 0, size, size);
+          canvas.toBlob((blob) => {
+            if (blob) {
+              download(blob, `today-role-icon-${currentTheme}-${size}.png`);
+            }
+          }, 'image/png');
+        });
+      });
+
+      document.getElementById('download-svg').addEventListener('click', () => {
+        const svg = iconMarkup(currentTheme, 1024, false);
+        download(new Blob([svg], { type: 'image/svg+xml' }), `today-role-icon-${currentTheme}.svg`);
+      });
+
+      renderAll();
+    </script>
+  </body>
+</html>

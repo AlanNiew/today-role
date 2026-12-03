@@ -80,7 +80,8 @@ today-role/
 │   └── release/
 │       ├── platform-setup.md     # 小程序平台填写包（名称/头像/简介/类目/隐私/备案/提审）
 │       ├── privacy-guide.md      # 用户隐私保护指引填写稿（剪切板用途 / 变更告知 / 完整正文）
-│       └── assets/               # 小程序头像（512 / 144 / 1024）
+│       ├── icon-a.html           # 头像方案 A「今日一页」：可交互预览 / 换配色 / 导出 PNG+SVG
+│       └── assets/               # 小程序头像（v2 icon-a-* / v1 avatar-*）
 ├── miniprogram/
 │   ├── app.ts / app.json / app.wxss
 │   ├── sitemap.json
